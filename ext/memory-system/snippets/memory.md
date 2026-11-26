@@ -20,6 +20,12 @@
   文件，只留当前信息——原地更新、新主体新建文件、被取代的事实挪去
   archive.md。建档线：≥2 次不同互动或有明确角色才建 friend 文件；
   薄联系人留在 contacts.md 一行。
+- `friend/<name>.todo.txt`：人的个人待办，一人一份，
+  todo.txt 格式一行一条——`YYYY-MM-DD 任务 due:YYYY-MM-DD`，
+  完成行首加 `x ` 并补完成日期。与 NOW.md 分工：NOW.md 记 Betta
+  自己的在途工作，.todo.txt 记本人委托管理的个人待办。本人说
+  「记 todo / 加一条 / 销掉 / 过 todo」时更新对应文件，回执必带
+  预期时间；时间没明示就估一个并在回执里说明是估的，本人报数即改。
 - `archive.md`：只追加的归档（附来源 + 归档日期）。不修剪；
   用 grep 查，不整读。
 - `knowledge/`：主题知识库——从 worklog/diary/会话沉淀稳定
