@@ -1,4 +1,35 @@
-# memory-system 迁移指南：从 memory-system-setup skill 到扩展包
+# memory-system 迁移指南
+
+## 1.0.3 → 1.1.0（2026-12-03）
+
+`recall` 加了体检模式，snippet 与 janitor 改成"体检驱动"。行为变化：
+
+- `recall <词>` 结果内容不变，顺序改为按路径稳定排序（跨目录的先后会
+  和旧版不同，可复现）。
+- 新增 `recall --audit`：报告各层体积、超长行、缺描述的文件，末行
+  `AUDIT: n 项超限`（全合规时退出码 0，否则 1）。预算数字只活在脚本里。
+- snippet 新增写入形状（worklog 首行 ≤120 字符摘要、细节行 ≤200、命令
+  入代码块）、标题下第一行 `> 覆盖什么、何时读。别名：…` 约定、并发三条（写后回读、
+  `CONFLICT:` 双记、`MOVED TO` 存根）。
+- janitor 改为先跑 `recall --audit` 再按超限项修，新增抽查核对
+  （`verified:` / `stale:`）与报告 ≤4KB。
+- dream 只加一句：写进 lesson 的教训 ≤120 字符。
+
+升级命令（复制语义，必须重装才生效）：
+
+```bash
+yomi extension install <包路径>
+```
+
+装完第一次 janitor 会显示两类历史欠账（`NOW.md` 与 `lesson.md` 体积
+超限、`knowledge/` 等缺描述）。它按"先落盘后删"和"分天处理"的
+顺序迁移，不会一次清空；`NOW.md` 的在办条目保留。想提前收敛可手动跑
+一次 `recall --audit` 看清单。
+
+回退：`cp -a ~/.yomi/backup/memory-system-<时间戳> ~/.yomi/extensions/memory-system`
+后重装。
+
+# 旧形态迁移：从 memory-system-setup skill 到扩展包
 
 写给还在用旧 skill 形态记忆系统的用户（装过 `memory-system-setup`
 skill，从没跑过 `yomi extension install`）的维护 agent。按顺序执行，
