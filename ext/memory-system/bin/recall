@@ -6,15 +6,16 @@
 #
 # 预算定义在这里，是唯一事实来源（snippet 与 janitor 只引用本命令，不另抄数字）：
 #   NOW.md ≤ 8 KB；worklog 单日 ≤ 10 KB、条目首行 ≤ 120 字符、其余行 ≤ 200 字符；
-#   lesson.md ≤ 100 KB、一条 ≤ 120 字符；knowledge/ friend/ group/ 单文件 ≤ 100 KB。
+#   lesson.md ≤ 100 KB、一条 ≤ 200 字符；knowledge/ friend/ group/ 单文件 ≤ 100 KB。
 # 检索输出按 200 字符截断，所以一条记录的结论要落在首行。
 # 改这里的数值要同步改 prompts/janitor.txt（它按同一阈值做整理）。
 set -uo pipefail
 
 NOW_KB=8
 DAY_KB=10
-LINE=120
-DETAIL=200
+LINE=120      # worklog 条目首行
+LESSON=200    # lesson 每条
+DETAIL=200    # 细节行与 NOW 行
 FILE_KB=100
 MAXCOL=200
 
@@ -80,30 +81,33 @@ verdict_kb() { # bytes, limit_kb → OK|OVER
   if ((b > lim * 1024)); then printf 'OVER'; else printf 'OK'; fi
 }
 
-count_long() { # file, limit（跳过代码块：块内长命令不算超限）
+count_long() { # file, 字符上限（按字符不按字节；跳过代码块）
   awk -v n="$2" '
+    function clen(s) { gsub(/[\200-\277]/, "", s); return length(s) }
     /^```/ { fence = !fence; next }
     fence { next }
-    length($0) > n { c++ }
+    clen($0) > n { c++ }
     END { print c + 0 }
   ' "$1"
 }
 
 max_line() {
-  awk '{if (length($0) > m) m = length($0)} END {print m + 0}' "$1"
+  awk 'function clen(s) { gsub(/[\200-\277]/, "", s); return length(s) }
+       { n = clen($0); if (n > m) m = n } END { print m + 0 }' "$1"
 }
 
 desc_of() { # 标题下第一行 `> …` 即描述（扫前 3 行）；没有就空
   head -n 3 "$1" 2>/dev/null | sed -n 's/^> \{0,1\}//p' | head -n 1 | cut -c1-100
 }
 
-# 条目首行超长：`## ` 之后第一个非空行（跳过代码块）
-count_bad_lead() { # file, limit
+# 条目首行超长：`## ` 之后第一个非空行（按字符；跳过代码块）
+count_bad_lead() { # file, 字符上限
   awk -v lim="$2" '
+    function clen(s) { gsub(/[\200-\277]/, "", s); return length(s) }
     /^```/ { fence = !fence; next }
     fence { next }
     /^## / { want = 1; next }
-    want && NF { if (length($0) > lim) c++; want = 0 }
+    want && NF { if (clen($0) > lim) c++; want = 0 }
     END { print c + 0 }
   ' "$1"
 }
@@ -175,8 +179,8 @@ do_audit() {
     [[ "$verdict" == OVER ]] && gross=$((gross + 1))
     n=$(grep -vcE '^[[:space:]]*$|^#|^<!--' "$m/lesson.md" || true)
     printf '  lesson.md     %8s / %sKB  %-4s  %s 条，>%s 字符 %s 条\n' \
-      "$(human_kb "$b")" "$FILE_KB" "$verdict" "$n" "$LINE" \
-      "$(grep -vE '^[[:space:]]*$|^#|^<!--' "$m/lesson.md" | awk -v n="$LINE" 'length($0) > n {c++} END {print c + 0}')"
+      "$(human_kb "$b")" "$FILE_KB" "$verdict" "$n" "$LESSON" \
+      "$(grep -vE '^[[:space:]]*$|^#|^<!--' "$m/lesson.md" | awk -v n="$LESSON" 'function clen(s){gsub(/[\200-\277]/,"",s);return length(s)} clen($0) > n {c++} END {print c + 0}')"
   fi
 
   # 档案目录
