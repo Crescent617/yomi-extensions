@@ -12,7 +12,6 @@ skills 住 [`skills/`](skills/) 子目录，扩展包住 [`ext/`](ext/) 子目�
 
 | 类型 | 资产 | 说明 |
 |---|---|---|
-| skill | [`skills/kanban/`](skills/kanban/SKILL.md) | 任务看板：`.yomi/kanban/` 目录即列，一卡一 md、mv 即流转；依赖闸（多父）、review 闸、cron 幂等键、blocked 熔断；卡的 ## Log 承担黑板职责（2026-08-29 起取代 task-tickets 与 blackboard） |
 | skill | [`skills/grill-me/`](skills/grill-me/SKILL.md) | 就计划/设计对用户穷追猛打式提问，直到决策树每个分支都收敛、达成共识 |
 | skill | [`skills/handoff/`](skills/handoff/SKILL.md) | 任务交接文档方法论：何时写、结构怎么搭、不变量与易变信息分层 |
 | skill | [`skills/coding-guideline/`](skills/coding-guideline/SKILL.md) | 写/review 代码的行为准则，减少常见编码错误 |
@@ -31,14 +30,14 @@ skills 用生态通用 CLI（默认识别 `skills/` 子目录，symlink 进 `~/.
 ```bash
 npx skills add Crescent617/yomi-extensions --list    # 预览
 npx skills add Crescent617/yomi-extensions -g        # 全局安装全部
-npx skills add Crescent617/yomi-extensions -g --skill kanban   # 只装单个
+npx skills add Crescent617/yomi-extensions -g --skill handoff   # 只装单个
 ```
 
 或手动：
 
 ```bash
 git clone https://github.com/Crescent617/yomi-extensions ~/repos/yomi-extensions
-ln -s ~/repos/yomi-extensions/skills/kanban ~/.agents/skills/kanban
+ln -s ~/repos/yomi-extensions/skills/handoff ~/.agents/skills/handoff
 ```
 
 templates 不属于 skills 生态：官方模板内核预置、无需安装；本仓的实验性/社区模板手动 symlink 到 `~/.yomi/agents/`。
